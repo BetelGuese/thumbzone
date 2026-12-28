@@ -110,8 +110,18 @@
      has to be *at least* as large as the trigger's real clearance, and adding
      the inset can only make that truer. */
   padding-block-end: calc(var(--tz-trigger-size) + var(--tz-trigger-gap) + env(safe-area-inset-bottom, 0px));
-  border-start-start-radius: var(--bs-border-radius-xl);
-  border-start-end-radius: var(--bs-border-radius-xl);
+  /* Pinned, and all four corners rather than the two that carry a length. The
+     reference port states the full reasoning; the Bootstrap-specific half is
+     that --bs-border-radius-xl keeps deciding the value, so a theme that
+     retunes the scale still moves this corner. What the host page cannot do is
+     replace it: `* { border-radius: 0 }` reaches this element and squares a
+     sheet that is supposed to meet the viewport's bottom edge rounded at the
+     top only. The bottom pair is declared at 0 for the same reason it is
+     pinned — a value the port never states is one it cannot defend. */
+  border-start-start-radius: var(--bs-border-radius-xl) !important;
+  border-start-end-radius: var(--bs-border-radius-xl) !important;
+  border-end-start-radius: 0 !important;
+  border-end-end-radius: 0 !important;
   /* Vanilla's sheet draws no border here; this one does because Bootstrap's own
      bottom offcanvas draws exactly this line at exactly this edge, in
      --bs-border-width solid --bs-border-color-translucent, and keeping it is

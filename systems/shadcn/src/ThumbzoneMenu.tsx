@@ -144,7 +144,15 @@ export default function ThumbzoneMenu({
         data-tz-open="false"
         className={cn(
           'fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] flex-col',
-          'rounded-t-sheet border-t border-border bg-background',
+          // The corner utilities carry `!` for the reason the trigger's size
+          // does: these are emitted inside a cascade layer, and an unlayered
+          // host rule beats a layered one at any specificity, so no selector
+          // written here could hold `* { border-radius: 0 }` off this sheet.
+          // Both pairs, because the flush bottom edge is as much the shape as
+          // the top corners — a host giving every corner a length would lift
+          // this sheet off the viewport's bottom edge. `--radius-sheet` still
+          // decides the step; what is pinned is that a host cannot replace it.
+          'rounded-t-sheet! rounded-b-none! border-t border-border bg-background',
           'translate-y-full transition-transform duration-200 ease-out',
           'data-[tz-open=true]:translate-y-0',
           // A drag drives the transform inline, and that must not be animated.

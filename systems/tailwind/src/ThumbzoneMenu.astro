@@ -49,6 +49,7 @@ const { items } = Astro.props
 <!-- Sheet, on `max-h-[85dvh]`: `dvh`, not `vh` — iOS Safari's collapsing URL bar makes `vh` resolve to the expanded height, which would push the sheet under the browser chrome. And: Tailwind has no logical sizing utility, so this is `max-height` where the reference stylesheet writes `max-block-size`. The pattern is vertical either way; the gap is real and is recorded rather than papered over. -->
 <!-- Sheet, on the reserved clearance: reserves the trigger's own vertical footprint so the menu's last row never ends up under the trigger floating over it. The safe-area inset is added outright rather than folded into the trigger's (clamped) offset: this only has to be *at least* as large as the trigger's real clearance, and adding the inset can only make that truer. -->
 <!-- Sheet, on `overflow-hidden`: the menu, not the sheet, scrolls. A single element cannot both scroll natively and own a dismiss drag — `touch-action` has no way to grant panning in one direction on every engine (WebKit silently degrades `pan-up`/`pan-down` to `auto`), so the sheet is a non-scrolling drag surface with a separately scrollable menu inside it. -->
+<!-- Sheet, on the corner utilities carrying `!`: the same reason the trigger's shape does. Tailwind emits its utilities inside a cascade layer, and an unlayered host rule beats a layered one at any specificity — so `* { border-radius: 0 }` on the page this is dropped into squares this sheet, and no selector written here could outweigh it. An important modifier reverses the layer order, which is the only mechanism that answers it. All four corners, because the flush bottom pair is as much the shape as the top pair: a host sheet giving every corner a length would otherwise lift the sheet's bottom edge off the viewport's. The steps themselves stay this port's own. -->
 <!-- Sheet, on `touch-pinch-zoom`: static and explicit, not inherited. An ancestor's `touch-action` does not change this element's own computed value, which is what a pan starting on the sheet's own chrome is arbitrated against. -->
 <!-- Sheet, on `transition-transform`: covers `transform`, `translate`, `scale` and `rotate` — which it must, because the resting position is a `translate` utility while the drag tracks the finger through an inline `transform`. The two compose rather than compete; naming only `transform` would leave the open/close travel unanimated. -->
 <div
@@ -62,7 +63,7 @@ const { items } = Astro.props
   class="fixed inset-x-0 bottom-0 z-30 flex flex-col overflow-hidden
          max-h-[85dvh]
          pbe-[calc(var(--tz-trigger-size)+var(--tz-trigger-gap)+env(safe-area-inset-bottom,0px))]
-         rounded-ss-2xl rounded-se-2xl bg-zinc-900 text-zinc-100
+         rounded-ss-2xl! rounded-se-2xl! rounded-es-none! rounded-ee-none! bg-zinc-900 text-zinc-100
          translate-y-full transition-transform duration-200 ease-out
          data-[tz-open=true]:translate-y-0
          data-[tz-dragging=true]:transition-none

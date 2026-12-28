@@ -559,17 +559,19 @@ line is that **the host may restyle the trigger's surface and may not move,
 change its size, or reshape it**: position, placement, size and shape are pinned;
 colour, shadow and type stay overridable, deliberately.
 
-Leave `transform` out of it, and understand what that costs. It is
-state-dependent — the tuck drives it, and so does any press or active style
-your system composes onto it — so pinning it makes those rules lose and
-disables the behaviour they implement. The cost is that the centring translate
-goes unpinned with them, and that translate is what actually puts the trigger
-on the centre line; `left: 50%` only places its leading edge there. A host rule
-replacing `transform` leaves the trigger half its own width off centre. That
-exchange is the one every port here has made — a broken tuck is a broken
-behaviour, an off-centre trigger is still a reachable one — but make it
-knowingly, and do not read the check passing as evidence that `transform` is
-covered. It is not probed.
+Leave `transform` out of it. It is state-dependent — the tuck drives it, and so
+does any press or active style your system composes onto it — so pinning it
+makes those rules lose and disables the behaviour they implement.
+
+That used to cost the centring, because the half-step which actually puts the
+trigger on the centre line rode on the same property; `left: 50%` only places
+its leading edge there, so a host rule replacing `transform` left the trigger
+half its own width off centre, measured at exactly 28px in all seven ports. Put
+the half-step on the standalone translation property instead and the cost goes
+away: the individual transform properties apply *before* `transform` rather
+than being overwritten by it, so the two compose instead of competing. Pin the
+translation, leave `transform` carrying only motion. The check probes this
+directly — do not reintroduce a centring translate inside `transform`.
 
 One port passed before the check existed, and it is worth knowing why:
 Bootstrap's `rounded-circle` is one of Bootstrap's own utilities, and Bootstrap
@@ -581,10 +583,27 @@ because passing and being guaranteed are not the same thing — those
 declarations had only outweighed the host rules that happened to be tried, and
 a heavier host selector would have taken them.
 
+Your sheet's corners need the same treatment, on all four. The top pair carries
+your system's own length — from its scale where it has one, so a retuned token
+still moves the corner — and the bottom pair is 0, because the sheet is flush
+with the viewport's bottom edge. Declare both pairs even though one of them is
+0: a value your port never states is one it cannot defend, and this defect has
+two sides. A host reset squares a sheet that should meet that edge rounded at
+the top; a host rule giving every corner a length lifts it off an edge it
+should sit against. Only the first is obvious, and only the second is missed.
+
+One thing to know before you reach for a selector instead: a host's `*` rule is
+specificity 0,0,0 and loses to the single class you almost certainly wrote, so
+a sheet can look safe against the universal reset while still being defenceless
+against anything heavier. The check deliberately injects a `[role="dialog"]`
+rule too — a site styling its own modals — which ties with that class and wins
+on source order. If pinning feels excessive, that selector is why it is not.
+
 `e2e/host-cascade.spec.ts` is the executable form of all of it. It injects a
 stylesheet of exactly these ordinary declarations and asserts your trigger's
-box and radius do not move. Note what it cannot promise: it tests one sample
-host, and an `!important` declaration on the host's side still outranks yours.
+box and radius, and your open sheet's four corners, do not move. Note what it
+cannot promise: it tests one sample host, and an `!important` declaration on
+the host's side still outranks yours.
 
 ### The tall-menu fixture is not a formality
 
