@@ -157,8 +157,26 @@
      clearance, and adding the inset outright can only make that truer, never
      fall short of it. */
   padding-block-end: calc(var(--tz-trigger-size) + var(--tz-trigger-gap) + env(safe-area-inset-bottom, 0px));
-  border-start-start-radius: 1rem;
-  border-start-end-radius: 1rem;
+  /* Pinned for the same reason the trigger's shape is, and against the same
+     ordinary host declaration: `* { border-radius: 0 }` squares this sheet,
+     and a sheet that meets the viewport's bottom edge with four square corners
+     reads as a panel that failed to open rather than one that is open.
+
+     All four corners, not only the two that carry a length. The bottom pair is
+     0 here because the sheet is flush with the viewport's bottom edge, and that
+     0 is as much a part of the shape as the 1rem above it — a host sheet
+     writing `border-radius: 1rem` would otherwise lift the bottom corners off
+     an edge they are supposed to sit against. A value the port never declares
+     is a value it cannot defend, so both pairs are declared and both are
+     pinned.
+
+     The lengths themselves stay the port's own; what is pinned is that the
+     host cannot replace them. Surface — colour, shadow, type — is still
+     overridable, exactly as on the trigger. */
+  border-start-start-radius: 1rem !important;
+  border-start-end-radius: 1rem !important;
+  border-end-start-radius: 0 !important;
+  border-end-end-radius: 0 !important;
   background: var(--tz-sheet-bg, #16191c);
   color: var(--tz-sheet-fg, #e8e4dc);
   transform: translateY(100%);

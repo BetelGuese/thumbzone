@@ -115,3 +115,32 @@ export const FAB_SIZE_PX = 56
  * under the collapsing URL bar.
  */
 export const SHEET_MAX_BLOCK_SIZE = '85dvh'
+
+/**
+ * How many steps of MUI's shape scale the sheet's top corners take.
+ *
+ * MUI's scale is a single number rather than a named set of steps, so "four of
+ * it" is how this port reaches the proportion the pattern has drawn its sheet
+ * corner at since the reference implementation — 1rem, against shadcn/ui's
+ * 0.75rem beside it — through the theme rather than past it. At MUI's default
+ * of 4 that lands on 16px exactly. A theme that retunes `shape.borderRadius`
+ * still moves this sheet, which naming a literal here would have given up.
+ */
+const SHEET_CORNER_STEPS = 4
+
+/**
+ * The sheet's top corner radius, as a length.
+ *
+ * `shape.borderRadius` is typed `string | number` and may legitimately arrive
+ * as either: a bare number is MUI's own convention and means px, while a theme
+ * is free to hand over a string that already carries its unit. Multiplying
+ * blind would produce `NaNpx` for the second case — quietly, since it is a
+ * valid-looking declaration the browser simply drops. Each case is handled in
+ * the arithmetic the unit allows: numbers here, `calc()` for the browser.
+ */
+export function sheetCornerRadius(theme: Theme): string {
+  const step = theme.shape.borderRadius
+  return typeof step === 'number'
+    ? `${step * SHEET_CORNER_STEPS}px`
+    : `calc(${step} * ${SHEET_CORNER_STEPS})`
+}

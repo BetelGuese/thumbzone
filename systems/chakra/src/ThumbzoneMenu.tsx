@@ -277,11 +277,24 @@ export default function ThumbzoneMenu({
         bg="bg.panel"
         color="fg"
         boxShadow="lg"
-        // `l3` is the largest of Chakra's three semantic radii, which is what a
-        // panel-sized surface takes. Top corners only: the bottom edge is flush
-        // with the viewport's.
-        borderTopRadius="l3"
         css={{
+          // `l3` is the largest of Chakra's three semantic radii, which is what
+          // a panel-sized surface takes. Written here rather than as a style
+          // prop, and reading the token through Chakra's own `{category.token}`
+          // syntax, for the reason the trigger's shape is: a style prop cannot
+          // carry an important declaration, and nothing weaker holds
+          // `* { border-radius: 0 }` off a sheet dropped into a page whose
+          // stylesheet has never heard of this pattern. The token still decides
+          // the length — a retuned `radii.l3` still moves this corner.
+          //
+          // Both pairs. The bottom edge is flush with the viewport's, and that
+          // 0 is as much the sheet's shape as the top corners are: a host
+          // giving every corner a length would otherwise lift this sheet off
+          // the edge it is supposed to sit against.
+          borderStartStartRadius: '{radii.l3} !important',
+          borderStartEndRadius: '{radii.l3} !important',
+          borderEndStartRadius: '0 !important',
+          borderEndEndRadius: '0 !important',
           // Declared on the element itself, not inherited: an ancestor's
           // `touch-action` does not change this element's own computed value,
           // which is what a pan starting on the sheet's own chrome is

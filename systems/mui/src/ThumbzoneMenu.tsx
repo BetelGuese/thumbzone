@@ -12,7 +12,7 @@ import SvgIcon from '@mui/material/SvgIcon'
 import { ThemeProvider, alpha, useTheme } from '@mui/material/styles'
 import { DESKTOP_BREAKPOINT, MAX_TRIGGER_BOTTOM_GAP, MIN_HIT_TARGET } from '../../../core/index.js'
 import type { ContractAttributes } from '../../contract'
-import { FAB_SIZE_PX, REDUCED_MOTION_RESET, SHEET_MAX_BLOCK_SIZE, extendThemeForThumbzone, sheetMotion } from './theme'
+import { FAB_SIZE_PX, REDUCED_MOTION_RESET, SHEET_MAX_BLOCK_SIZE, extendThemeForThumbzone, sheetCornerRadius, sheetMotion } from './theme'
 import type { ThumbzoneHandle } from './thumbzone'
 import { useThumbzone } from './useThumbzone'
 
@@ -85,6 +85,22 @@ const sheetSlotProps: PaperProps & ContractAttributes = {
     // least as large as the Fab's real clearance, and adding the inset
     // outright can only make that truer, never fall short of it.
     paddingBlockEnd: `calc(${FAB_SIZE_PX}px + ${theme.spacing(2)} + env(safe-area-inset-bottom, 0px))`,
+    // A third artefact of the docked variant, and the one this port had been
+    // living with rather than answering: MuiDrawer-paper is square, so this
+    // sheet met the viewport's bottom edge with four square corners while
+    // every other port rounded the two at the top. That was a divergence, not
+    // a decision — nothing here had ever stated it — so it is corrected here
+    // rather than preserved.
+    //
+    // The length comes from the theme (see `sheetCornerRadius`), not from a
+    // literal here. Both pairs are declared and both are pinned, for the
+    // reason the reference port states in full: an ordinary
+    // `* { border-radius: 0 }` on the host page reaches this element, and a
+    // value the port never states is one it cannot defend.
+    borderStartStartRadius: `${sheetCornerRadius(theme)} !important`,
+    borderStartEndRadius: `${sheetCornerRadius(theme)} !important`,
+    borderEndStartRadius: '0 !important',
+    borderEndEndRadius: '0 !important',
     // Two artefacts of the docked variant, both of which assume a drawer sitting
     // against page content rather than floating over a scrim: elevation is
     // forced to 0, and the edge facing the content gets a divider hairline. The

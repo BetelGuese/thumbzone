@@ -96,6 +96,17 @@
  *   returns focus to it, and against a port whose utilities sit in a cascade
  *   layer an unlayered host reset wins at any specificity, taking the hit
  *   target with it. Asserted by injecting such a stylesheet and re-measuring.
+ * - The sheet's corner shape pinned the same way, on all four corners. The two
+ *   at the top carry the port's own length, from its own scale where it has
+ *   one; the two at the bottom are 0 because the sheet is flush with the
+ *   viewport's bottom edge. Both pairs are declared and both are pinned: a
+ *   value a port never states is one it cannot defend, and the defect has two
+ *   sides — a host reset squares a sheet that should meet that edge rounded at
+ *   the top, and a host rule giving every corner a length lifts it off an edge
+ *   it should sit against. What is pinned is that the host cannot replace the
+ *   lengths, never the lengths themselves; a retuned token still moves the
+ *   corner. Asserted on the open sheet, which is the only state the shape is
+ *   visible in.
  *
  * Behaviour:
  * - `data-tz-open` on sheet and scrim, `aria-expanded` on the trigger,
